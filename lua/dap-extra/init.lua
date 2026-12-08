@@ -3,6 +3,8 @@ local configured = false
 
 --- Command and chained breakpoints; see the README.
 M.breakpoints = require('dap-extra.breakpoints')
+--- Data breakpoints (watchpoints); see the README.
+M.data_breakpoints = require('dap-extra.data_breakpoints')
 
 function M.setup(opts)
 	if configured then return end
@@ -64,6 +66,11 @@ function M.setup(opts)
 	local ok, err = pcall(require('dap-extra.breakpoints').setup, opts.breakpoints)
 	if not ok then
 		vim.notify('dap-extra: command/chained breakpoints disabled: ' .. tostring(err), vim.log.levels.WARN)
+	end
+	-- Data breakpoints only need nvim-dap; the dap-ui fork adds a pane section.
+	ok, err = pcall(require('dap-extra.data_breakpoints').setup, opts.data_breakpoints)
+	if not ok then
+		vim.notify('dap-extra: data breakpoints disabled: ' .. tostring(err), vim.log.levels.WARN)
 	end
 	-- The rebuild warning must not stop the rest of setup.
 	ok, err = pcall(require('dap-extra.watch').setup, opts.watch_program)
