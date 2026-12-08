@@ -31,5 +31,11 @@ assert(vim.tbl_isempty(extra.parents()))
 messages = {}
 extra.setup(false)
 assert(#messages == 0, vim.inspect(messages))
+-- Watchpoints only need nvim-dap: they work, without a pane section.
+local watch = require('dap-extra').data_breakpoints
+assert(vim.fn.exists(':DapWatchWrite') == 2)
+local id = watch.set('counter', 'write')
+assert(id and watch.get(id).target == 'counter' and #messages == 0, vim.inspect(messages))
+watch.clear()
 vim.notify = notify
 print('Graceful fallback without dapui.breakpoints checks passed')
